@@ -127,7 +127,7 @@
   }
 
   /* ---------- Apps Script (aksi) ---------- */
-  var ME = { id: 'u1', role: 'owner', name: 'Hasanudin', username: 'demo.owner', perms: { mainOwner: true }, token: 'demo-token', tokenExp: Date.now() + 864e5 * 30, mustChange: false };
+  var ME = { id: 'u1', role: 'owner', name: 'Hasanudin', username: 'demo.owner', perms: {}, token: 'demo-token', tokenExp: Date.now() + 864e5 * 30, mustChange: false };
   var JAB = ['Direktur', 'Head of Operations', 'Finance Manager', 'Legal Counsel', 'Vendor Management Lead', 'Procurement Manager'];
   var PEOPLE = DIR.slice(0, 8).map(function (n, i) { return { id: 'P' + (i + 1), name: n, jabatan: JAB[i % JAB.length], email: 'penandatangan' + (i + 1) + '@contoh.example', hasPin: i % 3 !== 0 }; });
   var DOCN = ['SPK Managed Services', 'PKS Managed Services', 'Berita Acara Pekerjaan', 'Addendum Kontrak', 'Surat Kuasa', 'BA Netoff', 'BAST Material', 'PKS Penunjukan', 'BA Refund'];
@@ -168,6 +168,9 @@
   var RF = [['PO', 'Surat', 'Mitra', 'Stasiun', 'Region', 'PIC', 'PRF', 'Invoice', '', '', '', 'Nett', 'PO Item', '', 'Status', 'Remark', 'Bukti Refund', 'Bukti Buy dari IJE', 'Notif']];
   for (var fi = 0; fi < 30; fi++) { var rg5 = REG[fi % 4], r5 = new Array(19).fill(''); r5[0] = 'PO.2025.' + pad(ri(1, 12)) + '.' + pad(ri(1, 9999), 5); r5[1] = 'BA-RFD/' + (fi + 1) + '/VM/2026'; r5[2] = pick(NAMA); r5[3] = pick(STN[rg5]); r5[4] = rg5; r5[5] = pick(PIC); r5[6] = 'PRF-' + ri(100, 999); r5[7] = 'INV-' + ri(1000, 9999); r5[11] = ri(2, 90) * 1000000; r5[12] = ri(1, 12) + ' item'; r5[14] = pick(['Done Refund', 'Done Netoff', 'Proses', 'Menunggu']); r5[15] = ''; r5[16] = rnd() < 0.6 ? 'Bukti' : ''; r5[17] = rnd() < 0.3 ? 'Bukti' : ''; RF.push(r5); }
   SHEETS.hibank = HB; SHEETS.refund = RF;
+  var AKSI = [['Login', ''], ['Generate BAP PO', 'BAP PO'], ['Generate BASTM', 'BASTM'], ['Kirim email ke mitra', 'Email massal'], ['Ubah data mitra', 'Info Perseroan'], ['Buat dokumen signing', 'Signing Document'], ['Verifikasi migrasi IKR', 'Migrasi IKR'], ['Unggah SPK', 'SPK & PO'], ['Sync data', 'Dashboard'], ['Setujui registrasi mitra', 'Registrasi'], ['Generate SP', 'Monitoring SP'], ['Proses refund', 'Refund & Netoff']];
+  for (var li = 0; li < 90; li++) { var ac = pick(AKSI), us = pick(STORE.users); STORE.logs.push({ time: new Date(dago(Math.floor(li / 6)).getTime() - ri(0, 40000000)).toISOString(), username: us.username, name: us.name, role: us.role, aksi: ac[0], ref: ac[1] ? ac[1] + ' ' + pick(NAMA) : '', file: '' }); }
+  STORE.logs.sort(function (a, b) { return b.time < a.time ? -1 : 1; });
   var unknown = {};
   var H = {
     login: function () { return Object.assign({ ok: true }, ME); },
@@ -189,8 +192,9 @@
     'sess.settings': function () { return { ok: true }; }
   };
   H['pj.list'] = function () { return { ok: true, items: PJ, headers: [], cfg: { tpl: {} }, quota: null, at: Date.now() }; };
-  H['fu.list'] = function () { return { ok: true, items: mkList(60, 0.4), files: FILES, folder: 'https://drive.google.com/drive/folders/DEMO', cfg: {}, quota: null, isiDefault: '', subjDefault: '', isiRevDefault: '', subjRevDefault: '', linkRevDefault: '' }; };
-  H['vc.list'] = function () { return { ok: true, items: mkList(50, 0.5), files: FILES, folder: 'https://drive.google.com/drive/folders/DEMO', cfg: {}, quota: null, isiDefault: '', subjDefault: '' }; };
+  var FUL = mkList(60, 0.4), VCL = mkList(50, 0.5);
+  H['fu.list'] = function () { return { ok: true, items: FUL, files: FILES, folder: 'https://drive.google.com/drive/folders/DEMO', cfg: {}, quota: null, isiDefault: '', subjDefault: '', isiRevDefault: '', subjRevDefault: '', linkRevDefault: '' }; };
+  H['vc.list'] = function () { return { ok: true, items: VCL, files: FILES, folder: 'https://drive.google.com/drive/folders/DEMO', cfg: {}, quota: null, isiDefault: '', subjDefault: '' }; };
   H['rmb.list'] = function () { return { ok: true, items: RMB, formUrl: '', limit: 0, owner: true }; };
   H['rmb.badge'] = function () { return { ok: true, n: RMB.filter(function (x) { return x.status === 'diajukan'; }).length }; };
   var MIG = []; for (var mi = 0; mi < 28; mi++) {
@@ -228,7 +232,7 @@
     function col(n) { return n; } var rows = [], w = 110;
     function blank() { return new Array(w).fill(''); }
     rows.push(blank()); rows.push(blank()); var h = blank(); h[11] = 'No PO Pembangunan'; rows.push(h);
-    for (var i = 0; i < 140; i++) { var r = blank(), rg = REG[i % 4]; r[0] = pick(NAMA); r[1] = pick(NAMA); r[7] = pick(['FTTH Reguler', 'FTTH Inner City', 'Tier 1']); r[8] = rg; r[9] = pick(STN[rg]); r[11] = 'PO.2025.' + pad(ri(1, 12)) + '.' + pad(ri(1, 9999), 5); r[17] = pick(['Done', 'Done', 'On Progress', 'Belum', 'Hold']); r[31] = ri(1, 40) * 1000000; r[70] = [128, 256, 384][ri(0, 2)]; r[107] = pick(PIC); r[109] = pick(PIC); rows.push(r); }
+    for (var i = 0; i < 140; i++) { var r = blank(), rg = REG[i % 4]; r[0] = pick(NAMA); r[1] = pick(NAMA); r[7] = pick(['FTTH Reguler', 'FTTH Inner City', 'Tier 1']); r[8] = rg; r[9] = pick(STN[rg]); r[11] = 'PO.2025.' + pad(ri(1, 12)) + '.' + pad(ri(1, 9999), 5); r[17] = pick(['Done', 'Done', 'On Progress', 'Belum', 'Hold']); var dn = rnd() < 0.5 ? ri(1, 40) * 1000000 : 0, hpv = [128, 256, 384][ri(0, 2)], pc = pick(PIC), ad = pick(PIC); r[31] = r[32] = dn; r[51] = r[70] = hpv; r[62] = r[107] = pc; r[63] = r[109] = ad; rows.push(r); }
     return rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
   })();
   function actionApi(body) {
@@ -251,7 +255,11 @@
     try { var u = document.getElementById('login-username'), pw = document.getElementById('login-password'); if (u) u.value = 'demo.owner'; if (pw) pw.value = 'demo1234';
       var hint = [].slice.call(document.querySelectorAll('p,div,span')).filter(function (e) { return e.children.length === 0 && /silakan hubungi Vendor Management/.test(e.textContent); })[0];
       if (hint) hint.textContent = 'Mode demo: klik Masuk. Semua data di aplikasi ini fiktif dan tidak terhubung ke server.'; } catch (e) { }
-    var tag = document.createElement('div'); tag.textContent = 'Demo · data fiktif · tanpa backend'; tag.style.cssText = 'position:fixed;right:10px;bottom:8px;z-index:99999;background:#111a3d;color:#cfd6ff;padding:4px 10px;border-radius:999px;font:11px system-ui;opacity:.9;pointer-events:none'; document.body.appendChild(tag);
+    var st = document.createElement('style'); st.textContent = '#st-new{display:none!important}'; document.head.appendChild(st);
+    var undone = function (a) { return a.filter(function (x) { return !/^done/i.test(x.status); }).length; };
+    var fillBadges = function () { try { [['sidebar-perjanjian-badge', PJ.length], ['sidebar-fumitra-badge', undone(FUL)], ['sidebar-voucher-badge', undone(VCL)]].forEach(function (b) { var el = document.getElementById(b[0]); if (el && (el.textContent.trim() === '0' || el.textContent.trim() === '')) el.textContent = b[1]; }); } catch (e) { } };
+    setInterval(fillBadges, 1500);
+    var tag = document.createElement('div'); tag.textContent = 'Demo · data fiktif · tanpa backend'; tag.style.cssText = 'position:fixed;right:10px;bottom:' + (window.innerWidth < 700 ? '70px' : '8px') + ';z-index:99999;background:#111a3d;color:#cfd6ff;padding:4px 10px;border-radius:999px;font:11px system-ui;opacity:.9;pointer-events:none'; document.body.appendChild(tag);
   });
   window.__SLDEMO = { SHEETS: SHEETS, H: H, STORE: STORE, ME: ME };
 })();
