@@ -1,1 +1,1 @@
-# VendormanagementSpesialist
+# Vendor_managamenet_spesialist
