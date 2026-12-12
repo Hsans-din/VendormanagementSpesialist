@@ -45,7 +45,7 @@
   /* ---------- list view generik ---------- */
   function listView(cfg) {
     const root = el(`<div></div>`);
-    const st = { q: '', f: (cfg.filters || []).map(() => ''), lim: 50, merge: false };
+    const st = { q: '', f: (cfg.filters || []).map(() => ''), lim: 50, merge: false, d1: '', d2: '' };
     if (cfg.preset) { if (cfg.preset.q) st.q = cfg.preset.q; (cfg.preset.f || []).forEach((v, i) => { if (v != null) st.f[i] = v; }); }
     const fh = (cfg.filters || []).map((f, i) => `<select data-f="${i}"><option value="">${esc(f.all)}</option>${f.opts.map((o) => `<option value="${esc(o[0])}" ${st.f[i] === o[0] ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`).join('');
     root.innerHTML = `${cfg.top || ''}${cfg.note ? `<div class="note">${cfg.note}</div>` : ''}<div class="tb">${cfg.search === false ? '' : `<input type="search" class="q" placeholder="${esc(cfg.ph || 'Cari…')}" value="${esc(st.q)}">`}${fh}${cfg.extra || ''}<button class="btn" data-x="reset">Reset</button><span class="cnt"></span></div><div class="tw"></div><div style="text-align:center;margin:10px"><button class="btn" data-x="more" hidden>Tampilkan lebih banyak</button></div>`;
@@ -53,6 +53,7 @@
     function rows() {
       const q = st.q.toLowerCase();
       let r = cfg.rows().filter((x) => (!q || (cfg.keys || []).map((k) => (typeof k === 'function' ? k(x) : x[k])).join(' ').toLowerCase().includes(q)) && (cfg.filters || []).every((f, i) => !st.f[i] || f.fn(x, st.f[i], st)));
+      if (cfg.dateKey) r = r.filter((x) => (!st.d1 || (x[cfg.dateKey] && x[cfg.dateKey] >= st.d1)) && (!st.d2 || (x[cfg.dateKey] && x[cfg.dateKey] <= st.d2)));
       if (cfg.merge && st.merge) { const seen = new Map(); r.forEach((x) => { const k = x.stasiun + '|' + x.before; if (seen.has(k)) seen.get(k)._n++; else { x = Object.assign({}, x, { _n: 1 }); seen.set(k, x); } }); r = [...seen.values()]; }
       return r;
     }
@@ -65,10 +66,10 @@
     }
     api.draw = draw;
     root.addEventListener('input', (e) => { if (e.target.classList.contains('q')) { st.q = e.target.value; st.lim = 50; draw(); } });
-    root.addEventListener('change', (e) => { const i = e.target.dataset.f; if (i != null) { st.f[i] = e.target.value; st.lim = 50; draw(); } if (e.target.dataset.merge != null) { st.merge = e.target.checked; draw(); } });
+    root.addEventListener('change', (e) => { const i = e.target.dataset.f; if (i != null) { st.f[i] = e.target.value; st.lim = 50; draw(); } if (e.target.dataset.merge != null) { st.merge = e.target.checked; draw(); } if (e.target.dataset.dt) { st[e.target.dataset.dt] = e.target.value; st.lim = 50; draw(); } });
     root.addEventListener('click', (e) => {
       const x = e.target.closest('[data-x]');
-      if (x) { if (x.dataset.x === 'reset') { st.q = ''; st.f = st.f.map(() => ''); $$('select', root).forEach((s) => (s.value = '')); const q = $('.q', root); if (q) q.value = ''; draw(); } if (x.dataset.x === 'more') { st.lim += 50; draw(); } if (cfg.onX) cfg.onX(x.dataset.x, api); return; }
+      if (x) { if (x.dataset.x === 'reset') { st.q = ''; st.f = st.f.map(() => ''); st.d1 = st.d2 = ''; $$('input[type=date]', root).forEach((i) => (i.value = '')); $$('select', root).forEach((s) => (s.value = '')); const q = $('.q', root); if (q) q.value = ''; draw(); } if (x.dataset.x === 'more') { st.lim += 50; draw(); } if (cfg.onX) cfg.onX(x.dataset.x, api); return; }
       const a = e.target.closest('[data-act]'); if (a && cfg.onAct) cfg.onAct(a.dataset.act, a.dataset.k, api);
     });
     if (cfg.bind) cfg.bind(root, api);
@@ -140,7 +141,7 @@
   V.takeover = () => listView({
     rows: () => D.po, keys: ['po', 'bap', 'stasiun', 'after', 'before', 'pic', 'spk'], ph: 'Cari PO, BAP, Stasiun, Mitra, PIC, SPK (kata utuh)', unit: 'PO', merge: true, preset: S.preset,
     filters: [{ all: 'Semua Status', opts: Object.keys(TKL).map((k) => [k, TKL[k]]), fn: (p, v) => TKF[v](p) }, { all: 'Semua Region', opts: D.REGIONS.map((r) => [r, r]), fn: (p, v) => p.region === v }, { all: 'Semua PIC', opts: D.PICS.map((r) => [r, r]), fn: (p, v) => p.pic === v }, { all: 'Semua Status Material', opts: [['open', 'Material belum Done'], ['pending', 'Pending Signature']], fn: (p, v) => (v === 'open' ? !p.material : p.pending) }, { all: 'Semua Bulan Rilis SPK', opts: D.MONTHS.map((m, i) => [String(i + 6), m]), fn: (p, v) => p.tglSpk && new Date(p.tglSpk).getMonth() === +v }],
-    extra: `<label class="btn"><input type="checkbox" data-merge> Gabung PO</label>${can() ? '<button class="btn p" data-x="add">＋ Tambah Data</button>' : ''}<button class="btn" data-x="rep">Salin Report</button><button class="btn" data-x="csv">Export CSV</button>`,
+    dateKey: 'tglSpk', extra: `<label class="btn">Tgl Rilis SPK <input type="date" data-dt="d1"> s/d <input type="date" data-dt="d2"></label><label class="btn"><input type="checkbox" data-merge> Gabung PO</label>${can() ? '<button class="btn p" data-x="add">＋ Tambah Data</button>' : ''}<button class="btn" data-x="rep">Salin Report</button><button class="btn" data-x="csv">Export CSV</button>`,
     cols: [{ h: 'PO · BAP', r: (p) => `<b>${p.po}</b>${p._n > 1 ? ' ' + pill('+' + (p._n - 1) + ' PO', 'in') : ''}<small>${p.bap}</small>` }, { h: 'Stasiun', r: (p) => `${p.stasiun}<small>${p.region}</small>` }, { h: 'Mitra After · Before', r: (p) => `${esc(p.after)}<small>← ${esc(p.before)}</small>` }, { h: 'PIC · SPK', r: (p) => `${p.pic}<small>${esc(p.spk || 'belum ada No SPK')}</small>` }, { h: 'Status', r: (p) => pill(STL[p.status][0], STL[p.status][1]) }, { h: 'Remark', r: (p) => esc(p.remark) || '—' }, { h: 'Dokumen', r: (p) => dots(p.doc) }, { h: 'HP · HC', r: (p) => `${p.hpAct}/${p.hpPO}<small>HC ${p.hc}</small>` }, { h: 'Keuangan', r: (p) => `DP ${rp(p.dp)}${p.dpPaid ? '' : ' ' + pill('unpaid', 'wn')}<small>BAST ${rp(p.bast)}</small>` }, { h: 'Aksi', r: (p) => `<button class="btn s" data-act="d" data-k="${p.po}">Detail</button>` }],
     onAct: (a, k, api) => { const p = D.po.find((x) => x.po === k); poDetail(p, api); },
     onX: (x, api) => {
@@ -220,7 +221,7 @@
     });
   }
   V.fu = () => mailList({ rows: D.fu, pic: true, note: 'Follow up data pelanggan pre-register dalam boundary FTTH. Data dari sheet FU, email dari Info Perseroan, lampiran dari folder Drive.', subj: 'Follow up data pelanggan pre-register — {{mitra}}', body: 'Yth. {{mitra}},\n\nMohon tindak lanjut data pelanggan pre-register pada wilayah {{regional}} (terlampir).\n\nSalam,\nVendor Management', log: 'Kirim FU Mitra' });
-  V.voucher = () => mailList({ rows: D.voucher, note: 'Email voucher ke mitra. Data dari sheet voucher, email dari Info Perseroan.', subj: 'Voucher untuk {{mitra}}', body: 'Yth. {{mitra}},\n\nTerlampir voucher untuk program penjualan periode berjalan.\n\nSalam,\nVendor Management', log: 'Kirim Voucher Mitra' });
+  V.voucher = () => mailList({ rows: D.voucher, note: 'Email voucher ke mitra (misalnya voucher senilai Rp35.000). Data dari sheet voucher, email dari Info Perseroan, lampiran voucher otomatis.', subj: 'Voucher untuk {{mitra}}', body: 'Yth. {{mitra}},\n\nTerlampir voucher untuk program penjualan periode berjalan.\n\nSalam,\nVendor Management', log: 'Kirim Voucher Mitra' });
 
   V.email = () => {
   const hero = `<div class="card" style="margin-bottom:12px;border-color:var(--pri)"><h3>✉️ Email otomatis massal ke seluruh mitra, tanpa batas kuota kirim</h3><div class="sub">Pilih penerima (semua mitra, per label, atau per status), isi subjek dan pesan dengan variabel otomatis, lalu kirim sekaligus. Alamat diambil dari Info Perseroan, lampiran dari folder Drive, CC bawaan ikut terisi. Tidak perlu menyalin email satu per satu.</div><div class="row"><button class="btn p" data-bulk>Kirim ke SEMUA mitra aktif (simulasi)</button><span class="cnt">${D.mitra.filter((m) => m.aktif && m.email).length} mitra aktif punya email</span></div><div id="bulk" style="margin-top:10px"></div></div>`;
@@ -306,9 +307,11 @@ V.email0 = () => {
 
   V.signing = () => {
     const root = el(`<div><div class="note">Unggah PDF, taruh kotak tanda tangan, kirim tautan. Penanda tangan tidak perlu akun atau login. Pada demo ini file tidak diunggah ke mana pun.</div><div class="tb"><input type="search" class="q" placeholder="Cari nama dokumen, ID, atau penanda tangan…"><button class="btn" data-x="rl">Muat ulang</button><button class="btn" data-x="sg">Penanda Tangan (ID, PIN)</button><button class="btn" data-x="tp">Template Penanda Tangan</button>${can() ? '<button class="btn p" data-x="new">＋ Dokumen Baru</button>' : ''}<span class="cnt"></span></div><div class="grid g2" id="l"></div></div>`);
-    function draw() { const q = ($('.q', root).value || '').toLowerCase(); const r = D.signing.filter((d) => (d.nama + d.id + d.signers.map((s) => s.n).join(' ')).toLowerCase().includes(q)); $('.cnt', root).textContent = r.length + ' dokumen'; $('#l', root).innerHTML = r.map((d) => `<div class="card"><div style="display:flex;justify-content:space-between"><b>${esc(d.nama)}</b>${pill(d.status, d.status === 'Selesai' ? 'ok' : d.status === 'Menunggu' ? 'wn' : 'gr')}</div><div class="sub">${d.id}</div>${d.signers.map((s, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid var(--line)"><span>${esc(s.n)}</span><span>${s.s === 'Selesai' ? pill('Sudah TTD', 'ok') : `<button class="btn s" data-sign="${d.id}|${i}">Simulasikan TTD</button>`}</span></div>`).join('')}</div>`).join('') || '<div class="card">Belum ada dokumen.</div>'; }
+    function draw() { const q = ($('.q', root).value || '').toLowerCase(); const r = D.signing.filter((d) => (d.nama + d.id + d.signers.map((s) => s.n).join(' ')).toLowerCase().includes(q)); $('.cnt', root).textContent = r.length + ' dokumen'; $('#l', root).innerHTML = r.map((d) => `<div class="card"><div style="display:flex;justify-content:space-between"><b>${esc(d.nama)}</b>${pill(d.status, d.status === 'Selesai' ? 'ok' : d.status === 'Menunggu' ? 'wn' : 'gr')}</div><div class="sub">${d.id} · <a href="#" data-link="${d.id}">Salin tautan tanda tangan</a> · <a href="#" data-portal="sign">Buka sebagai penanda tangan</a></div>${d.signers.map((s, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid var(--line)"><span>${esc(s.n)}</span><span>${s.s === 'Selesai' ? pill('Sudah TTD', 'ok') : `<button class="btn s" data-sign="${d.id}|${i}">Simulasikan TTD</button>`}</span></div>`).join('')}</div>`).join('') || '<div class="card">Belum ada dokumen.</div>'; }
     root.addEventListener('input', draw);
     root.addEventListener('click', (e) => {
+      if (e.target.dataset.link) { e.preventDefault(); return toast('Tautan contoh disalin: https://contoh.test/sign/' + e.target.dataset.link + ' (tanpa akun)'); }
+      if (e.target.dataset.portal) { e.preventDefault(); return window.SLPORTAL.open('sign'); }
       const s = e.target.closest('[data-sign]'); if (s) { const [id, i] = s.dataset.sign.split('|'); signPad(id, +i, draw); return; }
       const x = e.target.closest('[data-x]'); if (!x) return;
       if (x.dataset.x === 'rl') { draw(); toast('Daftar dimuat ulang'); }
@@ -456,7 +459,12 @@ V.email0 = () => {
     S.preset = null; v.scrollTop = 0;
   }
   $('#nav').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) goto(b.dataset.p); });
-  $('#lgo').onclick = () => { $('#login').hidden = true; $('#app').hidden = false; logAct('auth', 'Login berhasil'); render(); };
+  $('#lgo').onclick = () => {
+    modal(`<h3>Ganti password (wajib saat login pertama)</h3><p style="color:var(--mut)">Akun baru wajib mengganti password sementara sebelum memakai aplikasi.</p><div class="fld"><label>Password baru (min. 8 karakter, ada angka)</label><input id="pw1" type="password"></div><div class="fld"><label>Ulangi password</label><input id="pw2" type="password"></div><div id="pwe" style="color:var(--bad);margin-bottom:8px"></div><button class="btn p" id="pw3">Simpan & masuk</button>`);
+    $('#modal .box > div:last-child').hidden = true; $('#modal').onclick = null;
+    $('#pw3').onclick = () => { const x = $('#pw1').value; if (x.length < 8 || !/\d/.test(x)) return ($('#pwe').textContent = 'Password minimal 8 karakter dan memuat angka.'); if (x !== $('#pw2').value) return ($('#pwe').textContent = 'Ulangi password tidak sama.'); closeModal(); $('#modal').onclick = null; $('#login').hidden = true; $('#app').hidden = false; logAct('auth', 'Login berhasil · password diganti'); render(); };
+  };
+  $('#bnav').addEventListener('click', (e) => { const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'menu') { S.menu = S.menu === 1 ? 0 : 1; $('#side').hidden = false; $('#side').classList.toggle('icon', false); $('#side').classList.toggle('open'); return; } $('#side').classList.remove('open'); goto(b.dataset.b); });
   $('#menuBtn').onclick = () => { S.menu = (S.menu + 1) % 3; $('#side').classList.toggle('icon', S.menu === 1); $('#side').hidden = S.menu === 2; };
   $('#hTheme').onclick = () => { S.dark = !S.dark; document.body.classList.toggle('dark', S.dark); $('#hTheme').textContent = S.dark ? 'Mode Terang' : 'Mode Gelap'; render(); };
   $('#hSync').onclick = () => { const n = new Date(); $('#sync').textContent = `Live · update ${pad(n.getHours())}:${pad(n.getMinutes())} · data contoh`; toast('Sinkronisasi simulasi selesai (tidak ada koneksi ke spreadsheet)'); render(); };

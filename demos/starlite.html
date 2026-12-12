@@ -86,6 +86,7 @@ body.dark .ok{background:#0c3a2b;color:#5be3ae}body.dark .wn{background:#3d2e0b;
 #portal .hm{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}#portal .hm button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;color:inherit}#portal .hm button:hover{border-color:var(--pri)}#portal .hm b{display:block;margin-bottom:4px}#portal .hm span{font-size:12px;color:var(--mut)}
 #portal .stp{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}#portal .stp span{padding:5px 12px;border-radius:99px;background:var(--line);font-size:12px}#portal .stp span.on{background:var(--pri);color:#fff}
 #portal .mail{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--bg)}#portal .req{color:#e0483e}#portal .tab2{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+#bnav{display:none}@media(max-width:760px){#bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line)}#bnav button{flex:1;border:0;background:none;padding:8px 2px;font-size:18px;color:var(--ink);display:flex;flex-direction:column;align-items:center}#bnav span{font-size:10px;color:var(--mut)}#view{padding-bottom:70px}#side.open .lbl{display:inline}#side.open{position:fixed;z-index:50;left:0;top:0;bottom:0;width:240px}}
 </style>
 </head>
 <body>
@@ -121,7 +122,7 @@ body.dark .ok{background:#0c3a2b;color:#5be3ae}body.dark .wn{background:#3d2e0b;
     <div id="view"></div>
   </div>
 </div>
-<div id="portal" hidden></div><div id="modal" hidden></div><div id="toast" hidden></div>
+<nav id="bnav"><button data-b="dash">🏠<span>Beranda</span></button><button data-b="takeover">🔁<span>Takeover</span></button><button data-b="spk">📑<span>SPK</span></button><button data-b="arsip">🗂️<span>Arsip</span></button><button data-b="menu">☰<span>Menu</span></button></nav><div id="portal" hidden></div><div id="modal" hidden></div><div id="toast" hidden></div>
 <div class="demo-flag">Demo · data fiktif · tanpa backend</div>
 <script src="chart.umd.min.js"></script>
 <script src="starlite-data.js"></script>
