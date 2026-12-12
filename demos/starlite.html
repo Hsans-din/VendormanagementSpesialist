@@ -80,6 +80,12 @@ body.dark .ok{background:#0c3a2b;color:#5be3ae}body.dark .wn{background:#3d2e0b;
 .drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mut)}.drop:hover{border-color:var(--pri)}
 .tree{list-style:none;padding-left:0;margin:0}.tree li{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
 @media(max-width:820px){aside{width:64px}aside .lbl,aside .bt small,aside .who{display:none}}
+#portal{position:fixed;inset:0;z-index:60;background:#eef1fa;overflow:auto;color:#1b2236}body.dark #portal{background:#0e1426;color:#e8ecfb}
+#portal .pw{max-width:980px;margin:0 auto;padding:16px}#portal .pb{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:14px;box-shadow:0 1px 6px #0001}
+#portal .pc{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 1px 6px #0001;margin-bottom:14px}#portal h2{margin:0 0 4px}#portal .g{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:700px){#portal .g{grid-template-columns:1fr}}
+#portal .hm{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}#portal .hm button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;color:inherit}#portal .hm button:hover{border-color:var(--pri)}#portal .hm b{display:block;margin-bottom:4px}#portal .hm span{font-size:12px;color:var(--mut)}
+#portal .stp{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}#portal .stp span{padding:5px 12px;border-radius:99px;background:var(--line);font-size:12px}#portal .stp span.on{background:var(--pri);color:#fff}
+#portal .mail{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--bg)}#portal .req{color:#e0483e}#portal .tab2{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -91,6 +97,7 @@ body.dark .ok{background:#0c3a2b;color:#5be3ae}body.dark .wn{background:#3d2e0b;
     <input id="lu" value="demo.owner" aria-label="Username" autocomplete="off">
     <input id="lp" value="demo" type="password" aria-label="Password" autocomplete="off">
     <button class="btn" id="lgo">Masuk sebagai Demo →</button>
+    <p style="margin-top:12px;font-size:12px"><a href="#" id="portalLink" style="color:#fff;text-decoration:underline">Lihat tampilan mitra &amp; penanda tangan (tanpa login)</a></p>
     <div class="hint">Mode demo: tanpa server, tanpa data asli. Semua data di halaman ini fiktif.</div>
   </div>
 </div>
@@ -107,16 +114,18 @@ body.dark .ok{background:#0c3a2b;color:#5be3ae}body.dark .wn{background:#3d2e0b;
       <button class="hb" id="hSurat">＋ Tambah Surat</button>
       <button class="hb" id="hMail">✉ Email dokumen</button>
       <button class="hb" id="hSP">🔔 Notifikasi SP</button>
+      <button class="hb" id="hPortal">🌐 Sisi Mitra</button>
       <button class="hb" id="hTheme">Mode Gelap</button>
       <select class="hb" id="roleSel" title="Lihat sebagai"></select>
     </header>
     <div id="view"></div>
   </div>
 </div>
-<div id="modal" hidden></div><div id="toast" hidden></div>
+<div id="portal" hidden></div><div id="modal" hidden></div><div id="toast" hidden></div>
 <div class="demo-flag">Demo · data fiktif · tanpa backend</div>
 <script src="chart.umd.min.js"></script>
 <script src="starlite-data.js"></script>
 <script src="starlite-app.js"></script>
+<script src="starlite-portal.js"></script>
 </body>
 </html>
