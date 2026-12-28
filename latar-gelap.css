@@ -1,0 +1,46 @@
+/* Mode gelap: foto bukit senja (Unsplash) dengan wadah teks bening. */
+@media screen {
+  body:not(.light) {
+    --panel:rgba(7,18,14,.58); --panel2:rgba(7,18,14,.62); --bg2:rgba(7,18,14,.3);
+    --ink:#fff; --body:#e6eee9; --muted:#cbd7d0; --gold:#ecd596; --gold-soft:rgba(236,213,150,.13);
+    --border:rgba(255,255,255,.17); --border2:rgba(255,255,255,.28); --green-acc:#7eeaa6;
+    background:#0a1712;
+  }
+  body:not(.light)::before {
+    content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:linear-gradient(rgba(5,14,12,.58),rgba(5,14,12,.62)),url('latar-gelap.jpg') center/cover no-repeat;
+  }
+  body:not(.light) nav { background:rgba(6,16,13,.72); }
+  body:not(.light) .mob-nav { background:rgba(6,16,13,.95); }
+  body:not(.light) footer { background:rgba(6,16,13,.62); }
+  body:not(.light) .sec, body:not(.light) .hero { background-color:transparent; }
+
+  body:not(.light) .vms-snapshot { background:var(--panel); border:1px solid var(--border); border-radius:16px; max-width:min(1080px,calc(100% - 80px)); margin:0 auto 28px; padding:20px 24px!important; -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px); }
+  body:not(.light) .vms-snapshot article { background:rgba(255,255,255,.06)!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
+
+  /* Teks yang tadinya tanpa wadah ikut diberi wadah bening */
+  body:not(.light) .hero-left, body:not(.light) .exp-list, body:not(.light) .lc-panel.on, body:not(.light) .contact-cta-left {
+    background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:22px 24px!important;
+  }
+  body:not(.light) .lc-panel.on { margin-top:14px; }
+  body:not(.light) .hero-left .hero-stats { background:rgba(255,255,255,.05); }
+  body:not(.light) .hero-left, body:not(.light) .hero-right-info, body:not(.light) .vms-snapshot article, body:not(.light) .ach-card,
+  body:not(.light) .who-card, body:not(.light) .flow, body:not(.light) .lc-panel.on, body:not(.light) .case, body:not(.light) .compact-demo,
+  body:not(.light) #career-evidence, body:not(.light) .exp-list, body:not(.light) .sk-group, body:not(.light) .edu-main, body:not(.light) .cert,
+  body:not(.light) .contact-cta-left, body:not(.light) .cta-btn {
+    -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px);
+  }
+  body:not(.light) .hero-right-status { background:rgba(7,18,14,.62); }
+  body:not(.light) .sec-h, body:not(.light) .sec-eye, body:not(.light) .sec-sub, body:not(.light) .lc-tab,
+  body:not(.light) .vms-snapshot>*, body:not(.light) summary { text-shadow:0 1px 5px rgba(0,0,0,.75); }
+  body:not(.light) .sec-sub, body:not(.light) .vms-snapshot>p { color:#f1f6f3; }
+
+  @media (max-width:640px) {
+    body:not(.light) .vms-snapshot { max-width:calc(100% - 40px); margin-bottom:18px; padding:14px!important; border-radius:12px; }
+    body:not(.light)::before { background-image:linear-gradient(rgba(5,14,12,.58),rgba(5,14,12,.62)),url('latar-gelap-hp.jpg'); }
+    body:not(.light) .hero-left, body:not(.light) .exp-list, body:not(.light) .lc-panel.on, body:not(.light) .contact-cta-left { padding:14px!important; border-radius:12px; }
+    body:not(.light) .sk-group { background:var(--panel)!important; border:1px solid var(--border)!important; padding:12px!important; }
+    body:not(.light) .ach-grid .ach-card, body:not(.light) .cert-grid .cert { -webkit-backdrop-filter:none; backdrop-filter:none; }
+    body:not(.light) .ach-grid, body:not(.light) .cert-grid { -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px); }
+  }
+}
