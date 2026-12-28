@@ -259,7 +259,8 @@
     var undone = function (a) { return a.filter(function (x) { return !/^done/i.test(x.status); }).length; };
     var fillBadges = function () { try { [['sidebar-perjanjian-badge', PJ.length], ['sidebar-fumitra-badge', undone(FUL)], ['sidebar-voucher-badge', undone(VCL)]].forEach(function (b) { var el = document.getElementById(b[0]); if (el && (el.textContent.trim() === '0' || el.textContent.trim() === '')) el.textContent = b[1]; }); } catch (e) { } };
     setInterval(fillBadges, 1500);
-    var tag = document.createElement('div'); tag.textContent = 'Demo · data fiktif · tanpa backend'; tag.style.cssText = 'position:fixed;right:10px;bottom:' + (window.innerWidth < 700 ? '70px' : '8px') + ';z-index:99999;background:#111a3d;color:#cfd6ff;padding:4px 10px;border-radius:999px;font:11px system-ui;opacity:.9;pointer-events:none'; document.body.appendChild(tag);
+    var tag = document.createElement('div'); var hs = document.createElement('style'); hs.textContent = '@media (min-width:768px) and (max-width:1240px){#desk-top #sync-status-text{display:none!important}#desk-top .tb-sync>:not(i){display:none!important}}'; document.head.appendChild(hs);
+    var hp = window.innerWidth < 700; tag.textContent = hp ? 'Demo · data fiktif' : 'Demo · data fiktif · tanpa backend'; tag.style.cssText = 'position:fixed;right:10px;' + (hp ? 'top:8px' : 'bottom:8px') + ';z-index:99999;background:#111a3d;color:#cfd6ff;padding:4px 10px;border-radius:999px;font:11px system-ui;opacity:.9;pointer-events:none'; if (hp) tag.style.cssText = 'position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99999;background:#111a3d;color:#fff;padding:0 10px;border-radius:0 0 7px 7px;font:600 9px/12px system-ui;white-space:nowrap;pointer-events:none'; tag.id = 'demo-tag'; document.body.appendChild(tag);
   });
   window.__SLDEMO = { SHEETS: SHEETS, H: H, STORE: STORE, ME: ME };
 })();
