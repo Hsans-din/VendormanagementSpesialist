@@ -356,7 +356,7 @@ $("send").onclick=function(){
   if(!$("ack").checked){$("ackl").style.outline="2px solid #dc2626";setTimeout(function(){$("ackl").style.outline=""},1800);return msg("m2","Centang pernyataan bahwa data benar dan dapat dipertanggungjawabkan.","err")}
   $("send").disabled=true;msg("m2","");
   var data={posisi:S.data.posisi.map(function(p){return{id:p.id,jabatan:p.jabatan.trim(),level:p.level||"",atasan:p.atasan||"",ket:p.ket,orang:p.ket==="kosong"?[]:p.orang.map(function(o){return{nama:o.nama.trim(),hp:o.hp.trim(),email:(o.email||"").trim(),site:o.site||[]}})}})};
-  api("bg.submit",{row:S.row,pin:S.pin,data:data,note:"[Pernyataan: data benar dan dapat dipertanggungjawabkan] "+$("note").value}).then(function(j){start(j);S.done=true;$("bar").classList.add("hide");$("stt").insertAdjacentHTML("beforeend",'<div class="msg okm">Bagan tersimpan dan langsung berlaku.</div>');window.scrollTo({top:0,behavior:"smooth"})}).catch(function(e){msg("m2",e.message,"err")}).finally(function(){$("send").disabled=false});
+  api("bg.submit",{row:S.row,pin:S.pin,data:data,note:"[Pernyataan: data benar dan dapat dipertanggungjawabkan] "+$("note").value}).then(function(j){start(j);S.done=true;$("bar").classList.add("hide");$("stt").insertAdjacentHTML("beforeend",'<div class="msg okm">Bagan terkirim. Berlaku setelah diverifikasi Vendor Management.</div>');window.scrollTo({top:0,behavior:"smooth"})}).catch(function(e){msg("m2",e.message,"err")}).finally(function(){$("send").disabled=false});
 };
 })();
 </script></body></html>
