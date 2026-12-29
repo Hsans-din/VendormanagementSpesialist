@@ -9145,6 +9145,6 @@ window.renderTakeoverDetail=renderTakeoverDetail=function(b){var r=W.apply(this,
 })();
 </script>
 
-<script>/* demo: buka menu langsung dari link portofolio */window.addEventListener('load',function(){if(new URLSearchParams(location.search).get('buka')==='sirkulir')setTimeout(function(){switchTab('sirkulir')},600)});</script>
+<script>/* demo: buka menu langsung dari link portofolio, termasuk untuk pengunjung baru */window.addEventListener('load',function(){if(new URLSearchParams(location.search).get('buka')!=='sirkulir')return;var tampil=function(){var b=document.getElementById('login-btn');return b&&b.offsetParent!==null},n=0,klik=false;setTimeout(function cek(){if(tampil()){if(!klik){klik=true;handleLogin()}if(n++<40)setTimeout(cek,300);return}setTimeout(function(){switchTab('sirkulir')},600)},500)});</script>
 </body>
 </html>
