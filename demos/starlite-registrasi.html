@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<script src="starlite-mock.js?v=hp3"></script>
+<script src="starlite-mock.js?v=hp4"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Registrasi Mitra STARLITE</title>
@@ -161,7 +161,7 @@ var S = [
     { key: "referensi", label: "Referensi", type: "refs", req: 1, full: 1, hint: "Siapa yang memberi tahu Anda tentang STARLITE dan/atau yang merekomendasikan perusahaan Anda. Boleh lebih dari satu orang." }] },
   { key: "slik", title: "SLIK OJK", lead: "SLIK direktur dan perusahaan wajib kolektibilitas 1 (lancar) dan tanpa tunggakan.", fields: [
     { key: "slik_pernyataan", label: "Saya menyatakan SLIK perusahaan dan direktur kami bersih (kolektibilitas 1/lancar dan tanpa tunggakan), serta bersedia diperiksa.", type: "check", req: 1, full: 1 },
-    { key: "slik_ije", label: "Bersedia pengecekan SLIK oleh PT IJE/Hibank?", type: "radio", req: 1, options: ["Ya", "Tidak"], full: 1 },
+    { key: "slik_ije", label: "Bersedia pengecekan SLIK oleh PT IJE/Bank?", type: "radio", req: 1, options: ["Ya", "Tidak"], full: 1 },
     { key: "surat_slik", label: "Surat persetujuan pengecekan SLIK (bermaterai)", type: "file", max: 2, showIf: ["slik_ije", "Ya"], full: 1 }] },
   { key: "legal", title: "Legalitas", lead: "Centang dokumen yang dimiliki dan unggah dokumennya. Akta, NIB, dan NPWP wajib.", fields: [
     { key: "leg_akta", label: "Akta pendirian, akta perubahan, dan SK Kemenkumham", type: "check", req: 1 },

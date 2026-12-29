@@ -167,7 +167,7 @@
   for (var hi = 0; hi < 24; hi++) { var rg4 = REG[hi % 4], hc = ri(20, 200); var r4 = new Array(15).fill(''); r4[0] = 'PO.2025.' + pad(ri(1, 12)) + '.' + pad(ri(1, 9999), 5); r4[1] = pick(STN[rg4]); r4[2] = pick(NAMA); r4[3] = dmy(dago(ri(20, 300))); r4[5] = hc; r4[7] = hc * 450000; r4[9] = rnd() < 0.6 ? dmy(dago(ri(1, 20))) : ''; r4[11] = [128, 256, 384][ri(0, 2)]; r4[13] = ''; r4[14] = rnd() < 0.7 ? 'BA CLOSE' : ''; HB.push(r4); }
   var RF = [['PO', 'Surat', 'Mitra', 'Stasiun', 'Region', 'PIC', 'PRF', 'Invoice', '', '', '', 'Nett', 'PO Item', '', 'Status', 'Remark', 'Bukti Refund', 'Bukti Buy dari IJE', 'Notif']];
   for (var fi = 0; fi < 30; fi++) { var rg5 = REG[fi % 4], r5 = new Array(19).fill(''); r5[0] = 'PO.2025.' + pad(ri(1, 12)) + '.' + pad(ri(1, 9999), 5); r5[1] = 'BA-RFD/' + (fi + 1) + '/VM/2026'; r5[2] = pick(NAMA); r5[3] = pick(STN[rg5]); r5[4] = rg5; r5[5] = pick(PIC); r5[6] = 'PRF-' + ri(100, 999); r5[7] = 'INV-' + ri(1000, 9999); r5[11] = ri(2, 90) * 1000000; r5[12] = ri(1, 12) + ' item'; r5[14] = pick(['Done Refund', 'Done Netoff', 'Proses', 'Menunggu']); r5[15] = ''; r5[16] = rnd() < 0.6 ? 'Bukti' : ''; r5[17] = rnd() < 0.3 ? 'Bukti' : ''; RF.push(r5); }
-  SHEETS.hibank = HB; SHEETS.refund = RF;
+  SHEETS.hcbank = HB; SHEETS.refund = RF;
   var AKSI = [['Login', ''], ['Generate BAP PO', 'BAP PO'], ['Generate BASTM', 'BASTM'], ['Kirim email ke mitra', 'Email massal'], ['Ubah data mitra', 'Info Perseroan'], ['Buat dokumen signing', 'Signing Document'], ['Verifikasi migrasi IKR', 'Migrasi IKR'], ['Unggah SPK', 'SPK & PO'], ['Sync data', 'Dashboard'], ['Setujui registrasi mitra', 'Registrasi'], ['Generate SP', 'Monitoring SP'], ['Proses refund', 'Refund & Netoff']];
   for (var li = 0; li < 90; li++) { var ac = pick(AKSI), us = pick(STORE.users); STORE.logs.push({ time: new Date(dago(Math.floor(li / 6)).getTime() - ri(0, 40000000)).toISOString(), username: us.username, name: us.name, role: us.role, aksi: ac[0], ref: ac[1] ? ac[1] + ' ' + pick(NAMA) : '', file: '' }); }
   STORE.logs.sort(function (a, b) { return b.time < a.time ? -1 : 1; });
@@ -182,7 +182,7 @@
     'logs.list': function () { return { ok: true, logs: STORE.logs, total: STORE.logs.length }; },
     'surat.list': function () { return { ok: true, rows: [], items: [], types: [] }; },
     'sheet.read': function (r) {
-      var t = { hibank: 'hibank', refund: 'refund', takeover: 'Data Mitra Takeover', perseroan: 'Info Perseroan', sp: 'SP', spk: 'TRACKER SPK VM', pocancel: 'PO CANCELED' }[r.sheet];
+      var t = { hcbank: 'hcbank', refund: 'refund', takeover: 'Data Mitra Takeover', perseroan: 'Info Perseroan', sp: 'SP', spk: 'TRACKER SPK VM', pocancel: 'PO CANCELED' }[r.sheet];
       var rows = SHEETS[t] || [], lk = LINKS[t] || {}, links = rows.map(function (_, i) { return lk[i + 1] || []; });
       return { ok: true, rows: rows, links: links, stale: false };
     },
